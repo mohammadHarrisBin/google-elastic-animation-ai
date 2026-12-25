@@ -1,9 +1,13 @@
+import { isDemoMode, demoPanels } from "../../services/demoData";
 import { Client } from "@elastic/elasticsearch";
 
 import { NextResponse } from "next/server";
 
 // POST /api/save save panelmetadata
 export async function POST(req) {
+  if (isDemoMode()) {
+    return NextResponse.json({ success: true, message: "Demo mode: panels are built in, nothing to save", data: null });
+  }
   const client = new Client({
     node: process.env.ELASTIC_URL,
     auth: {
@@ -145,6 +149,14 @@ export async function POST(req) {
 
 // GET /api/panels?book_id={book_id} get panels by book_id
 export async function GET(req) {
+  if (isDemoMode()) {
+    const { searchParams } = new URL(req.url);
+    const book_id = searchParams.get("book_id");
+    const chapter_number = searchParams.get("chapter_number");
+    if (!book_id) return NextResponse.json({ error: "Missing book_id" }, { status: 400 });
+    if (!chapter_number) return NextResponse.json({ error: "Missing chapter_number" }, { status: 400 });
+    return NextResponse.json({ success: true, message: "Demo panels", book_id, data: demoPanels(book_id, chapter_number) });
+  }
   const client = new Client({
     node: process.env.ELASTIC_URL,
     auth: {

@@ -1,7 +1,14 @@
+import { isDemoMode, demoSearch } from "../../../services/demoData";
 import { Client } from "@elastic/elasticsearch";
 import { NextResponse } from "next/server";
 
 export async function POST(req) {
+  if (isDemoMode()) {
+    const { query, bookId } = await req.json();
+    if (!query) return NextResponse.json({ error: "query is required" }, { status: 400 });
+    const r = demoSearch(query, bookId);
+    return NextResponse.json({ results: r.results, total: r.total, demo: true });
+  }
   const client = new Client({
     node: process.env.ELASTIC_URL,
     auth: {

@@ -2,13 +2,29 @@
 
 ![Voxa banner](docs/banner.png)
 
-Voxa is an AI comic finder. Describe a scene or a line of dialogue and Voxa finds the panel it comes from. Comic pages are read with Google Cloud Vision OCR, chapters are indexed in Elasticsearch, and a semantic search endpoint matches plain-language queries to panels.
+Voxa is an AI comic reader: upload comic pages, OCR the speech bubbles, and search panels in natural language. This Next.js app has a library, a reader with panel-by-panel view, text search that highlights the matching bubble, and an admin panel for uploads.
 
-Built at a hackathon with Next.js (App Router).
+The original build needed Elasticsearch Serverless (with ELSER) and Google Cloud Vision, so it stayed on "Loading books" for anyone without those accounts. It now ships with a built-in demo library, so every screen works out of the box.
 
-## Status
+## Screenshots
 
-The Vercel deployment is still online, but its backends (Google Cloud Vision and Elasticsearch) are not connected. The home page stays on "Loading books". Run the app locally with your own credentials to use it.
+![Library](docs/screenshots/01-library.jpg)
+
+![Book page with search results](docs/screenshots/02-search.jpg)
+
+![Chapter reader](docs/screenshots/03-reader.jpg)
+
+## Demo mode
+
+When `ELASTIC_URL` / `ELASTIC_API_KEY` are not set, the API routes serve demo data from `app/services/demoData.js`:
+
+- Three demo comics (The Lantern Keeper, Neon Harbor, Paper Comet) with chapters and panels.
+- Panel art and book covers are drawn as inline SVG, so no image hosting is needed.
+- Each panel has OCR text and bubble boxes, so the reader, the bubble highlight on search jump, and the matched-text cards all work.
+- Search is a plain keyword match over panels and bubbles (`/api/search/semantic` returns the same shape as the Elasticsearch version).
+- Write routes (`POST /api/books`, `POST /api/panels`) answer with a demo notice instead of failing.
+
+Set both `ELASTIC_URL` and `ELASTIC_API_KEY` to switch back to the real Elasticsearch path. The admin upload flow still needs Google Cloud Vision credentials for OCR.
 
 ## Run locally
 
@@ -17,18 +33,26 @@ npm install
 npm run dev
 ```
 
-Add your credentials for Google Cloud Vision and Elasticsearch to `.env.local`. See `app/services/google.js`, `app/services/elastic.js` and `lib/elastic.js`.
+Open http://localhost:3000. Then try `/reader/book?book_id=book_lantern_keeper` and search for "lantern flame ships".
 
-## Routes
+Production build: `npm run build && npm start`.
 
-- `/` search for a panel
-- `/reader/book` and `/reader/chapter` comic reader
-- `/admin/books` and `/admin/panels` upload and review pages
-- `/api/*` OCR, books, chapters, panels and semantic search endpoints
+## Environment (optional, full mode)
+
+| Variable | Used for |
+| --- | --- |
+| `ELASTIC_URL` | Elasticsearch Serverless endpoint |
+| `ELASTIC_API_KEY` | Elasticsearch API key |
+| `GOOGLE_APPLICATION_CREDENTIALS` (or Vision key) | OCR of uploaded pages |
+| Google Cloud Storage settings | Panel image upload |
+
+## Hosting
+
+Voxa is a Next.js server app (API routes), so it needs a Node host such as Vercel. Import the repo in Vercel; no env vars are needed for demo mode.
 
 ## Stack
 
-Next.js App Router, React, Tailwind CSS, Google Cloud Vision (OCR), Elasticsearch (search).
+Next.js App Router, React, Tailwind CSS, Elasticsearch Node client, Google Cloud Vision and Storage, Anthropic/Google AI for chat search, Lucide icons.
 
 ## License
 

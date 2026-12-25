@@ -1,7 +1,11 @@
+import { isDemoMode, demoBooks } from "../../services/demoData";
 import { NextResponse } from "next/server";
 import { Client } from "@elastic/elasticsearch";
 
 export async function POST(req) {
+  if (isDemoMode()) {
+    return NextResponse.json({ success: true, message: "Demo mode: books are built in, nothing to save", data: null });
+  }
   const client = new Client({
     node: process.env.ELASTIC_URL,
     auth: {
@@ -35,6 +39,9 @@ export async function POST(req) {
 
 // get all books for display to admin
 export async function GET() {
+  if (isDemoMode()) {
+    return NextResponse.json({ success: true, message: "Demo books (no Elasticsearch configured)", data: demoBooks() });
+  }
   const client = new Client({
     node: process.env.ELASTIC_URL,
     auth: {
