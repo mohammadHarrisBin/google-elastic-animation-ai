@@ -48,7 +48,13 @@ Production build: `npm run build && npm start`.
 
 ## Hosting
 
-Voxa is a Next.js server app (API routes), so it needs a Node host such as Vercel. Import the repo in Vercel; no env vars are needed for demo mode.
+Voxa is a Next.js server app (API routes), so it needs a Node host. The repo has a one-click Render blueprint (`render.yaml`): a free Node web service in Singapore. No env vars are needed for demo mode.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mohammadHarrisBin/google-elastic-animation-ai)
+
+Render asks you to sign in with GitHub, then builds and starts the app for you. The free plan sleeps after 15 minutes idle, so the first load can take about a minute.
+
+Vercel works too if you prefer it: import the repo, no env vars needed for demo mode.
 
 ## Stack
 
